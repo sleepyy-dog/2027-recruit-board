@@ -5,6 +5,7 @@
 <title>招聘总览看板</title><style>
 :root{color-scheme:light;--ink:#192d32;--muted:#65777a;--line:#e5eceb;--green:#176d58;--teal:#278a88;--red:#c33c45;--amber:#a15d0d;--bg:#f4f6f8;--shadow:0 8px 28px #1a38300d}
 *{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
 .shell{width:min(1280px,calc(100% - 40px));margin:42px auto 72px}
 .hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:25px}
@@ -139,58 +140,66 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
 .filters{gap:6px}
 }
 @media(max-width:640px){
-  .shell{width:calc(100% - 20px);margin:14px auto 44px}
+  .shell{width:100%;max-width:100%;padding:0 10px;margin:14px auto 44px}
   .hero{gap:6px;margin-bottom:12px}
   .hero h1{font-size:24px;margin:2px 0 4px}
-  .hero p{font-size:13px;line-height:1.45}
-  .stamp{font-size:11px}
-  .kpis{grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
-  .kpi{padding:10px 6px;border-radius:12px;text-align:center}
-  .kpi small{font-size:11px;line-height:1.25}
+  .hero p{font-size:12.5px;line-height:1.45}
+  .stamp{font-size:11px;white-space:normal}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+  .kpi{min-width:0;padding:10px 4px;border-radius:12px;text-align:center}
+  .kpi small{font-size:10.5px;line-height:1.25;overflow-wrap:anywhere}
   .kpi strong{font-size:18px;margin-top:4px;line-height:1.2}
   .kpi em{display:block;font-size:10px;margin-top:2px}
-  .cal-panel{padding:14px 12px;margin:12px 0;gap:14px;border-radius:14px}
+  .cal-panel{padding:14px 11px;margin:12px 0;gap:14px;border-radius:14px;min-width:0}
+  .cal-box,.cal-detail{min-width:0;width:100%}
   .cal-title{font-size:15px}
   .cal-btn{padding:4px 8px;font-size:12px}
-  .cal-legend{gap:7px;font-size:11px;margin-bottom:8px}
-  .cal-grid{gap:3px}
-  .cal-cell{min-height:38px;padding:4px 2px 3px;border-radius:8px;gap:3px}
+  .cal-legend{gap:6px 8px;font-size:11px;margin-bottom:8px}
+  .cal-legend label{margin-left:0}
+  .cal-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .cal-cell{min-width:0;width:100%;min-height:38px;padding:4px 0 3px;border-radius:8px;gap:3px}
   .cal-num{font-size:12px}
   .cal-detail{padding-top:12px;gap:9px}
   .cal-detail-head h2{font-size:14px}
-  .cal-ev-item{padding:9px 10px}
-  .cal-ev-title{font-size:13px}
-  .urgent-chip{width:100%;font-size:12px;padding:8px 10px}
-  .toolbar{padding:12px;margin:14px 0;gap:10px;border-radius:14px}
-  .toolbar-head{display:flex;gap:8px;align-items:center}
-  .toolbar-head .search{min-width:0;padding:9px 11px;font-size:14px}
-  .filter-toggle-btn{display:inline-flex}
-  .filter-drawer{display:none;gap:10px;padding-top:8px;border-top:1px solid var(--line)}
+  .cal-ev-item{padding:9px 10px;min-width:0}
+  .cal-ev-title{font-size:13px;overflow-wrap:anywhere}
+  .urgent-chip{width:100%;max-width:100%;font-size:12px;padding:8px 10px;overflow-wrap:anywhere}
+  .toolbar{padding:12px;margin:14px 0;gap:10px;border-radius:14px;min-width:0}
+  .toolbar-head{display:flex;gap:8px;align-items:center;min-width:0;width:100%}
+  .toolbar-head .search{min-width:0;width:100%;flex:1;padding:9px 11px;font-size:14px}
+  .filter-toggle-btn{display:inline-flex;flex-shrink:0}
+  .filter-drawer{display:none;gap:10px;padding-top:8px;border-top:1px solid var(--line);min-width:0}
   .filter-drawer.open{display:grid}
   .toolbar-desktop-search{display:none}
   .filter-label{min-width:44px;font-size:12px}
   .chip{padding:5px 10px;font-size:12px}
   .section-heading{margin:18px 2px 10px}
   .section-heading h2{font-size:17px}
-  .batch{padding:14px 13px;border-radius:14px}
-  .batch h3{font-size:16px;margin:6px 0}
-  .actions{order:1;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+  .batch{padding:14px 12px;border-radius:14px;min-width:0;max-width:100%}
+  .batch-top,.batch-top>div{min-width:0;max-width:100%}
+  .batch h3{font-size:15.5px;margin:6px 0;overflow-wrap:anywhere}
+  .actions{order:1;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
   .actions a{display:flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:9px;background:#edf6f3;border:1px solid #cde2db;text-align:center;font-size:13px}
-  .timeline{display:grid;gap:6px;margin-top:12px}
-  .time-pill{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 10px;font-size:12px;text-align:right}
-  .time-pill b{flex-shrink:0;text-align:left}
-  .thresholds{gap:6px;margin-top:10px}
-  .threshold{padding:8px 10px}
-  .details summary{font-size:13px;line-height:1.45}
+  .timeline{display:grid;gap:6px;margin-top:12px;min-width:0}
+  .time-pill{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 10px;font-size:12px;text-align:right;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+  .time-pill b{flex-shrink:0;text-align:left;margin-right:0}
+  .thresholds{gap:6px;margin-top:10px;min-width:0}
+  .threshold{padding:8px 10px;min-width:0}
+  .note,.conflict{overflow-wrap:anywhere}
+  .details{min-width:0}
+  .details summary{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
   .table-wrap.desktop-jobs{display:none}
-  .job-cards{display:grid;gap:10px;margin-top:10px}
-  .health{padding:14px 12px;margin-top:20px;border-radius:14px}
+  .job-cards{display:grid;gap:10px;margin-top:10px;min-width:0}
+  .job-card,.job-card-head>div{min-width:0}
+  .job-card-code-row{gap:6px}
+  .job-card-code-row .code{max-width:100%;overflow-wrap:anywhere}
+  .health{padding:14px 12px;margin-top:20px;border-radius:14px;min-width:0}
   .health summary{font-size:15px}
-  .health table{min-width:0;font-size:12px}
+  .health table{min-width:0;width:100%;font-size:12px;table-layout:fixed}
   .health th:nth-child(3),.health td:nth-child(3),.health th:nth-child(5),.health td:nth-child(5){display:none}
 }
 
-.filter-label{color:var(--muted);font-size:13px;min-width:56px}.actions{flex-wrap:wrap}.copy-input{position:fixed;left:-100vw;top:0}#feedback:not(:empty){color:var(--green);padding:4px 0}.kpi:first-child{border-top:3px solid var(--green)}.kpi:nth-child(3) strong{color:var(--red)}#warnings .conflict{border-left:3px solid currentColor}@media(max-width:850px){.shell{width:calc(100% - 24px)}.actions{order:0}}
+.filter-label{color:var(--muted);font-size:13px;min-width:56px}.actions{flex-wrap:wrap}.copy-input{position:fixed;left:-100vw;top:0}#feedback:not(:empty){color:var(--green);padding:4px 0}.kpi:first-child{border-top:3px solid var(--green)}.kpi:nth-child(3) strong{color:var(--red)}#warnings .conflict{border-left:3px solid currentColor}
 </style></head><body><main class="shell">
 <header class="hero"><div><h1>招聘总览</h1><p>2027 届 · 985 数学本科（非师范）· 广深温公办教师编与事业单位招聘</p></div><div id="updated" class="stamp"></div></header>
 <section class="kpis" aria-label="招聘统计"><article class="card kpi"><small>跟踪批次</small><strong id="kpi-batches"></strong></article>
