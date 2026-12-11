@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>招聘总览看板</title><style>
+:root{color-scheme:light;--ink:#192d32;--muted:#65777a;--line:#e5eceb;--green:#176d58;--teal:#278a88;--red:#c33c45;--amber:#a15d0d;--bg:#f4f6f8;--shadow:0 8px 28px #1a38300d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+.shell{width:min(1280px,calc(100% - 40px));margin:42px auto 72px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:25px}
+.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.15;letter-spacing:-.045em;margin:8px 0}
+.hero p,.subtle{color:var(--muted);margin:0}
+.stamp{text-align:right;color:var(--muted);font-size:13px;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+.card,.panel,.batch{background:#fff;border:1px solid #edf1f1;border-radius:17px;box-shadow:var(--shadow)}
+.kpi{padding:20px 22px}
+.kpi small{display:block;color:var(--muted);font-size:13px}
+.kpi strong{display:block;font-size:29px;letter-spacing:-.04em;margin-top:7px}
+.kpi em{font-size:13px;font-style:normal;color:var(--muted);font-weight:500;letter-spacing:0}
+.urgent{padding:19px 22px;margin:20px 0;background:linear-gradient(115deg,#fff7ed,#fff 75%);border-color:#f0dfc6}
+.urgent h2,.panel h2{font-size:17px;margin:0 0 12px}
+.urgent-list{display:flex;gap:9px;flex-wrap:wrap}
+.urgent-chip{padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #f2dfc6;font-size:13px}
+.urgent-chip b{color:var(--red)}
+.toolbar{padding:18px 20px;margin:24px 0;display:grid;gap:15px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters label{font-size:12px;color:var(--muted);margin-right:3px}
+.chip{border:1px solid var(--line);background:#fff;color:#405457;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}
+.chip.active{background:#e8f3f0;border-color:#bfdad1;color:#155d4b;font-weight:700}
+.search{min-width:220px;flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 13px;font:inherit;outline:none}
+.search:focus{border-color:#4d9b8a;box-shadow:0 0 0 3px #278a8818}
+.toggle{display:flex;gap:8px;align-items:center;font-size:13px;color:#405457;white-space:nowrap}
+.toggle input{accent-color:var(--green);width:17px;height:17px}
+.section-heading{display:flex;justify-content:space-between;align-items:baseline;margin:28px 2px 14px}
+.section-heading h2{font-size:20px;margin:0}
+.section-heading span{color:var(--muted);font-size:13px}
+.cards{display:grid;gap:13px}
+.batch{padding:20px 22px}
+.batch-top{display:flex;justify-content:space-between;gap:20px}
+.batch h3{font-size:19px;line-height:1.35;margin:5px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;color:var(--muted);font-size:13px}
+.tag{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700;background:#edf2f2;color:#475d60}
+.tag.green{background:#e5f3ed;color:#17694e}
+.tag.red{background:#fdebed;color:#b4373f}
+.tag.amber{background:#fff2dc;color:#985609}
+.tag.blue{background:#e9f1fa;color:#386188}
+.actions{display:flex;gap:10px;align-items:start;flex-shrink:0}
+.actions a,.text-link{color:var(--green);font-weight:650;text-decoration:none;font-size:13px}
+.actions a:hover,.text-link:hover{text-decoration:underline}
+.timeline{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 0}
+.time-pill{padding:6px 10px;background:#f5f8f7;border:1px solid #e8eeec;border-radius:9px;font-size:12px;color:#44595b}
+.time-pill b{color:#1e5047;margin-right:4px}
+.thresholds{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));gap:8px;margin-top:14px}
+.threshold{padding:9px 11px;background:#fafcfc;border:1px solid #eef2f1;border-radius:10px;min-width:0}
+.threshold small{display:block;color:var(--muted);font-size:11px}
+.threshold span{font-size:12px;overflow-wrap:anywhere}
+.note{margin:13px 0 0;color:#465b5d;font-size:13px}
+.conflict{margin-top:11px;padding:9px 12px;border-radius:10px;font-size:13px;background:#fff6e7;color:#8b540d}
+.conflict.clash{background:#fdebed;color:#a42f38}
+.details{margin-top:15px;border-top:1px solid var(--line);padding-top:12px}
+.details summary{cursor:pointer;color:var(--green);font-weight:700;font-size:13px}
+.table-wrap{overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:780px}
+th,td{text-align:left;vertical-align:top;padding:10px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:650;background:#fafcfc}
+td{max-width:240px;white-space:pre-wrap;overflow-wrap:anywhere}
+.code{font-family:Consolas,"SFMono-Regular",monospace;background:#eff4f3;border:0;border-radius:5px;padding:3px 6px;color:#155d4b;cursor:pointer}
+.empty{padding:38px;text-align:center;color:var(--muted);background:#fff;border-radius:15px}
+.health{margin-top:35px;padding:21px 22px}
+.health summary{cursor:pointer;font-weight:700;font-size:17px}
+.health .table-wrap{margin-top:17px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9ba8a8;margin-right:7px}
+.dot.ok{background:#26936d}
+.dot.bad{background:#cf5358}
+.dot.unchecked{background:#d6a345}
+footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:850px){.shell{width:min(calc(100% - 24px),680px);margin-top:25px}
+.hero{align-items:start;flex-direction:column}
+.stamp{text-align:left}
+.kpis{grid-template-columns:repeat(2,1fr)}
+.thresholds{grid-template-columns:repeat(2,1fr)}
+.batch-top{flex-direction:column}
+.actions{order:-1}
+.toolbar{padding:15px}
+.filters{gap:6px}
+}
+@media(max-width:420px){.kpi{padding:15px}
+.kpi strong{font-size:24px}
+.kpi small{font-size:12px}
+.batch{padding:17px}
+.urgent,.health{padding:16px}
+}
+
+.filter-label{color:var(--muted);font-size:13px;min-width:56px}.actions{flex-wrap:wrap}.copy-input{position:fixed;left:-100vw;top:0}#feedback:not(:empty){color:var(--green);padding:4px 0}.kpi:first-child{border-top:3px solid var(--green)}.kpi:nth-child(3) strong{color:var(--red)}#warnings .conflict{border-left:3px solid currentColor}@media(max-width:850px){.shell{width:calc(100% - 24px)}.actions{order:0}}
+</style></head><body><main class="shell">
+<header class="hero"><div><h1>招聘总览</h1><p>2027 届 · 985 数学本科（非师范）· 广深温公办教师编与事业单位招聘</p></div><div id="updated" class="stamp"></div></header>
+<section class="kpis" aria-label="招聘统计"><article class="card kpi"><small>跟踪批次</small><strong id="kpi-batches"></strong></article>
+<article class="card kpi"><small>可报岗位代码 / 招聘人数</small><strong id="kpi-eligible"></strong></article>
+<article class="card kpi"><small>七天内关键节点</small><strong id="kpi-urgent"></strong></article>
+<article class="card kpi"><small>健康信源 / 启用信源</small><strong id="kpi-health"></strong></article></section>
+<section class="card urgent"><h2>七天内节点与撞期提醒</h2><div id="urgent-list" class="urgent-list"></div><div id="warnings"></div></section>
+<section class="card toolbar" aria-label="筛选批次"><div class="filters" id="region-filters"></div><div class="filters" id="category-filters"></div>
+<div class="filters" id="stage-filters"></div><div class="filters" id="status-filters"></div><div class="filters">
+<input class="search" id="search" type="search" placeholder="搜索单位、岗位编码、专业…" aria-label="实时搜索">
+<label class="toggle"><input id="only-stat" type="checkbox">仅看事业编</label></div></section>
+<div class="section-heading"><h2>招聘批次</h2><span id="result-count"></span></div><div id="feedback" role="status"></div><section id="cards" class="cards"></section>
+<details class="card health"><summary>信源健康监控 · <span id="health-count"></span> 个信源</summary><div class="table-wrap"><table><thead><tr><th>信源</th><th>状态</th><th>最后成功</th><th>命中数</th><th>连续失败</th><th>最近错误</th></tr></thead><tbody id="health-body"></tbody></table></div></details>
+<footer>本筛选仅作硬门槛初筛，不替代官方资格审核，报名前请核对官方原公告及原版附件。</footer><noscript>请启用 JavaScript 以查看交互式招聘看板。</noscript></main>
+<script type="application/json" id="board-data">{"batches":[{"id":"sz_ft_202612_190","title":"深圳市福田区公办学校2026年12月面向2027年应届毕业生公开招聘教师公告（一）","short_name":"深圳福田 · 2027 应届教师 190 人（一）","region":"深圳","category":"教师编","employment_type":"事业编制","stages":["中小学统筹"],"status":"重点关注","publish_date":"2026-12-09","source_url":"https://www.szftedu.cn/xxgk/tzgg/202612/t20261209_183582.html","watch_keywords":["福田","2026年12月","2027年应届","荔园外国语","FT2026016C0058"],"stats":{"total_codes":70,"total_headcount":190,"eligible_codes":1,"eligible_headcount":2,"review_codes":0},"timeline":{"apply_start":"2026-12-15 09:00","apply_end":"2026-12-21 18:00","confirm_time":"2026-12-22 09:00-18:00（确认后无故缺考入诚信档案）","written_exam":"2026-12-25（暂定，深圳）","interview_time":"2027-01-09（暂定，深圳）","apply_url":"https://bm.gd-pa.cn/dzsys/szft"},"conflict":{"level":"travel_warning","note":"仅隔 1 天不硬撞期，12-22 笔试确认前务必评估跨城体力（确认后缺考入诚信档案）；2026-12-25 笔试与2027 年度广东选调笔试（2026-12-27，广东考区）需核对考点与交通"},"hidden_thresholds":{"teaching_cert":"可容缺先报：签《附件5》承诺 2028-08-31 前取得初中或高中数学教资","normal_school_limit":"不限师范（数学类 B0701 直接匹配）","hukou_limit":"不限户籍（市内外）","pre_signup":"纯线上报名，需上传加盖院系公章成绩单与推荐表/意见 PDF","exam_subjects":"笔试 40% + 面试 60%（1:5 进面，面试合格线 70 分，具体笔试科目见准考证）"},"summary_note":"全表 190 人中仅 1 个数学岗向本科开放（荔园外国语教育集团 2 人，全额事业编），关内名校本硕同台竞争激烈，但容缺教资至 2028 年、且不硬撞 12.27 选调，可先报名再于 12.22 前决定是否确认赴考。","jobs":[{"verdict":"可报","source_ref":"附件1 P6 #58","code":"FT2026016C0058","title":"中小学数学（荔园外国语教育集团）","unit":"深圳市福田区教育局 · 区属学校","stage":"中小学统筹","headcount":2,"edu_req":"本科及以上","degree_req":"学士及以上","major_req":"本科：经济统计学（B020102）；数字经济（B020107）；金融数学（B020305）；精算学（B020308）；教育学（B040101）；小学教育（B040107）；数学类（B0701）；统计学类（B0711）","other_req":"1、18-38周岁；2、以研究生学历报考任一学段符合即可；3、教育学/小学教育须数学方向；4、具有初中或高中数学教资（可签附件5容缺至2028-08-31前取得）","funding":"财政核拨（专业技术十二级）","notes":"通过《附件2》R340 数学与应用数学(B070101)∈数学类(B0701)精确匹配；本硕同台竞争偏高"}],"official_link":"https://www.szftedu.cn/xxgk/tzgg/202612/t20261209_183582.html","apply_link":"https://bm.gd-pa.cn/dzsys/szft","folder_link":"","report_link":""}],"fixed_schedule":[{"date":"2026-12-27","title":"2027 年度广东选调笔试","location":"广东考区","status":"已报","note":"绝对硬冲突红线；12.25–12.28 间跨城考试需评估体力与交通赶场"}],"health":[{"name":"深圳市教育局·公办学校教师招聘","status":"ok","last_ok":"2026-12-11T12:46:49+08:00","matched_links":4,"consecutive_failures":0,"error":""},{"name":"深圳市福田区教育局·通知公告","status":"ok","last_ok":"2026-12-11T12:46:51+08:00","matched_links":11,"consecutive_failures":0,"error":""},{"name":"深圳市龙岗区教育局·人事信息","status":"ok","last_ok":"2026-12-11T12:46:54+08:00","matched_links":11,"consecutive_failures":0,"error":""},{"name":"深圳市人社局·通知公告","status":"ok","last_ok":"2026-12-11T12:46:56+08:00","matched_links":0,"consecutive_failures":0,"error":""},{"name":"深圳市考试院·通知公告","status":"ok","last_ok":"2026-12-11T12:46:58+08:00","matched_links":0,"consecutive_failures":0,"error":""},{"name":"广州市人社局·事业单位招聘公告","status":"ok","last_ok":"2026-12-11T12:46:59+08:00","matched_links":12,"consecutive_failures":0,"error":""},{"name":"广州市教育局·网上公示与招聘","status":"ok","last_ok":"2026-12-11T12:47:00+08:00","matched_links":9,"consecutive_failures":0,"error":""},{"name":"广州市天河区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:02+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广州市越秀区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:03+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广州市海珠区·招聘信息","status":"ok","last_ok":"2026-12-11T12:47:05+08:00","matched_links":13,"consecutive_failures":0,"error":""},{"name":"广州市黄埔区·招聘公告","status":"ok","last_ok":"2026-12-11T12:47:08+08:00","matched_links":1,"consecutive_failures":0,"error":""},{"name":"广州市白云区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:10+08:00","matched_links":9,"consecutive_failures":0,"error":""},{"name":"广州市荔湾区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:12+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广东省人社厅·事业单位招聘公告","status":"ok","last_ok":"2026-12-11T12:47:15+08:00","matched_links":8,"consecutive_failures":0,"error":""},{"name":"中山大学就业信息网·校招宣讲","status":"ok","last_ok":"2026-12-11T12:47:17+08:00","matched_links":46,"consecutive_failures":0,"error":""},{"name":"温州市人力社保局官网","status":"ok","last_ok":"2026-12-11T12:47:19+08:00","matched_links":5,"consecutive_failures":0,"error":""},{"name":"乐清市人民政府网","status":"ok","last_ok":"2026-12-11T12:47:22+08:00","matched_links":7,"consecutive_failures":0,"error":""},{"name":"广东中公·教师招聘（广深兜底）","status":"ok","last_ok":"2026-12-11T12:47:24+08:00","matched_links":14,"consecutive_failures":0,"error":""},{"name":"广东中公·事业单位（广深/省统考兜底）","status":"ok","last_ok":"2026-12-11T12:47:26+08:00","matched_links":12,"consecutive_failures":0,"error":""},{"name":"广州华图·事业单位与教师招聘","status":"ok","last_ok":"2026-12-11T12:47:28+08:00","matched_links":157,"consecutive_failures":0,"error":""},{"name":"温州中公·温州及各县区教师招聘","status":"ok","last_ok":"2026-12-11T12:47:30+08:00","matched_links":104,"consecutive_failures":0,"error":""},{"name":"温州中公·温州及各县区事业单位招聘","status":"ok","last_ok":"2026-12-11T12:47:33+08:00","matched_links":101,"consecutive_failures":0,"error":""}],"events":[{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"报名开始","time":"2026-12-15 09:00","location":"深圳","day":"2026-12-15"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"报名截止","time":"2026-12-21 18:00","location":"深圳","day":"2026-12-21"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"笔试确认","time":"2026-12-22 09:00-18:00（确认后无故缺考入诚信档案）","location":"深圳","day":"2026-12-22"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"笔试","time":"2026-12-25（暂定，深圳）","location":"深圳","day":"2026-12-25"},{"batch_id":null,"title":"2027 年度广东选调笔试","kind":"笔试","time":"2026-12-27","location":"广东考区","day":"2026-12-27"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"面试","time":"2027-01-09（暂定，深圳）","location":"深圳","day":"2027-01-09"}],"updated_at":"2026-12-11T12:35:00+08:00","thresholds":{"teaching_cert":"教资及容缺","normal_school_limit":"师范限制","hukou_limit":"户籍／生源","pre_signup":"预报名","exam_subjects":"考试科目"},"times":{"apply_start":"报名开始","apply_end":"报名截止","confirm_time":"笔试确认","payment_confirm":"缴费确认","onsite_review":"现场资审","written_exam":"笔试","interview_time":"面试"},"job_fields":{"verdict":"判定","code":"岗位编码","title":"岗位","unit":"单位","stage":"学段","headcount":"人数","edu_req":"学历原文","degree_req":"学位原文","major_req":"专业原文","other_req":"其他条件","funding":"编制依据","source_ref":"原表位置","notes":"备注"},"roles":{"region":["深圳","广州","温州","广东全省"],"category":["教师编","事业编"],"employment_type":["事业编制","编外/非编","混合"],"status":["重点关注","待定","已报","放弃","已过期"],"verdict":["可报","待核","排除"],"level":["none","travel_warning","clash"]},"public":true}</script><script>
+'use strict';
+const data = JSON.parse(document.getElementById('board-data').textContent);
+const byId = id => document.getElementById(id);
+const batches = data.batches;
+const inactive = new Set(['放弃', '已过期']);
+const dayLength = 86400000;
+const shanghai = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'});
+const filters = {region:'', category:'', stage:'', status:''};
+let today = '', urgent = [];
+
+// 所有公告与错误文本只进入 textContent，URL 仅接受 Python 已规范化的链接。
+function node(tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text !== undefined && text !== null) el.textContent = String(text);
+  if (cls) el.className = cls;
+  return el;
+}
+function link(label, value, local=false) {
+  if (!value) return null;
+  if (local ? !/^\.\/(?:[\w%~.\-]+\/)+(?:[\w%~.\-]+)?$/.test(value) : !/^https?:\/\//i.test(value)) return null;
+  const a = node('a', label, 'text-link');
+  a.href = value;
+  if (!local) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  return a;
+}
+function tag(text, color='') { return node('span', text, 'tag ' + color); }
+function valueOrDash(value) { return value === null || value === undefined || value === '' ? '—' : value; }
+function daysLeft(day) { return (Date.parse(day+'T00:00:00Z') - Date.parse(today+'T00:00:00Z')) / dayLength; }
+function rollCalendar() {
+  const day = shanghai.format(new Date());
+  if (today === day) return;
+  today = day;
+  urgent = data.events.map(e => ({...e, left:daysLeft(e.day)})).filter(e => e.left >= 0 && e.left <= 7);
+  byId('kpi-urgent').textContent = urgent.length;
+  const list = byId('urgent-list'); list.replaceChildren();
+  for (const e of urgent) {
+    const item = node('div', undefined, 'urgent-chip');
+    item.append(node('b', e.left === 0 ? '今天' : `距今天还剩 ${e.left} 天`),
+                node('span', ` · ${e.title} · ${e.kind} · ${e.time}`));
+    list.append(item);
+  }
+  if (!urgent.length) list.append(node('span', '未来七天暂无已知节点', 'subtle'));
+  const warnings = byId('warnings'); warnings.replaceChildren();
+  for (const b of batches.filter(b => !inactive.has(b.status) && b.conflict.level !== 'none')) {
+    const physical = data.events.filter(e => e.batch_id === b.id && ['面试','笔试','现场资审'].includes(e.kind));
+    if (physical.length && !physical.some(e => e.day >= today)) continue;
+    const hard = b.conflict.level === 'clash';
+    warnings.append(node('div', `${hard?'撞期':'赶场预警'} · ${b.short_name} · ${b.conflict.note}`, 'conflict' + (hard?' clash':'')));
+  }
+  renderCards();
+}
+function chipRow(id, label, values, key) {
+  const host = byId(id);
+  host.append(node('span', label, 'filter-label'));
+  for (const value of ['', ...values]) {
+    const btn = node('button', value || '全部', value ? 'chip' : 'chip active');
+    btn.type = 'button'; btn.setAttribute('aria-pressed', String(!value));
+    btn.addEventListener('click', () => {
+      filters[key] = value;
+      for (const x of host.querySelectorAll('button')) {
+        x.classList.toggle('active', x === btn); x.setAttribute('aria-pressed', String(x === btn));
+      }
+      renderCards();
+    });
+    host.append(btn);
+  }
+}
+function addTimeline(b, host) {
+  const timeline = node('div', undefined, 'timeline');
+  for (const [key,label] of Object.entries(data.times)) {
+    if (!b.timeline[key] && ['payment_confirm','onsite_review'].includes(key)) continue;
+    const pill = node('span', undefined, 'time-pill');
+    pill.append(node('b', label), document.createTextNode(b.timeline[key] || '待公布'));
+    timeline.append(pill);
+  }
+  host.append(timeline);
+}
+async function copyCode(button, code) {
+  try {
+    await navigator.clipboard.writeText(code);
+  } catch {
+    const input = node('textarea'); input.value = code; input.className = 'copy-input';
+    document.body.append(input); input.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch { /* 浏览器禁用剪贴板。 */ }
+    input.remove(); button.focus();
+    if (!copied) {
+      const range = document.createRange(); range.selectNodeContents(button);
+      const selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+      byId('feedback').textContent = '编码已选中，请按 Ctrl+C 复制'; return;
+    }
+  }
+  byId('feedback').textContent = `已复制 ${code}`;
+}
+function jobTable(jobs) {
+  if (!jobs.length) return node('p', '尚无岗位明细', 'subtle');
+  const wrap = node('div', undefined, 'table-wrap'), table = node('table');
+  const head = table.createTHead().insertRow(), body = table.createTBody();
+  for (const label of Object.values(data.job_fields)) head.append(node('th', label));
+  for (const job of jobs) {
+    const row = body.insertRow();
+    for (const key of Object.keys(data.job_fields)) {
+      const cell = row.insertCell();
+      if (key === 'code' && job.code) {
+        const btn = node('button', job.code, 'code'); btn.title = '复制岗位编码';
+        btn.addEventListener('click', () => copyCode(btn, job.code)); cell.append(btn);
+      } else if (key === 'verdict') {
+        cell.append(tag(job.verdict, ({'可报':'green', '待核':'amber', '排除':'red'})[job.verdict] || ''));
+      } else { cell.textContent = valueOrDash(job[key]); }
+    }
+  }
+  wrap.append(table); return wrap;
+}
+function card(b) {
+  const box = node('article', undefined, 'batch'), top = node('div', undefined, 'batch-top');
+  const identity = node('div'), meta = node('div', undefined, 'meta');
+  meta.append(node('span', b.region + ' / ' + b.category), ...b.stages.map(x => tag(x)));
+  identity.append(meta, node('h3', b.title));
+  const badges = node('div', undefined, 'meta');
+  badges.append(tag(b.employment_type, ({'事业编制':'green','编外/非编':'red','混合':'amber'})[b.employment_type]),
+                tag(b.status, b.status === '已报' ? 'blue' : ''), node('span', '发布 '+valueOrDash(b.publish_date)));
+  identity.append(badges);
+  const actions = node('div', undefined, 'actions');
+  for (const a of [link('官方公告',b.official_link), link('报名入口',b.apply_link),
+                   link('本地目录',b.folder_link,true), link('筛选报告',b.report_link,true)]) if (a) actions.append(a);
+  top.append(identity, actions); box.append(top); addTimeline(b,box);
+  const thresholds = node('div', undefined, 'thresholds');
+  for (const [key,label] of Object.entries(data.thresholds)) {
+    const block = node('div', undefined, 'threshold');
+    block.append(node('small',label), node('span',b.hidden_thresholds[key] || '待核实')); thresholds.append(block);
+  }
+  box.append(thresholds);
+  if (b.summary_note) box.append(node('p',b.summary_note,'note'));
+  if (b.conflict.level !== 'none') box.append(node('div',b.conflict.note || '需核对考点和时段',
+                                                      'conflict' + (b.conflict.level === 'clash' ? ' clash' : '')));
+  const s = b.stats, details = node('details',undefined,'details');
+  details.append(node('summary',`岗位明细　可报 ${valueOrDash(s.eligible_codes)} 岗 / ${valueOrDash(s.eligible_headcount)} 人 · 待核 ${valueOrDash(s.review_codes)} 岗 · 全表 ${valueOrDash(s.total_codes)} 岗 / ${valueOrDash(s.total_headcount)} 人`));
+  details.addEventListener('toggle',() => { if (details.open && details.childElementCount === 1) details.append(jobTable(b.jobs)); });
+  if (data.public && batches.length <= 3) { details.open = true; details.append(jobTable(b.jobs)); }
+  box.append(details); return box;
+}
+function renderCards() {
+  const q = byId('search').value.trim().toLowerCase();
+  const shown = batches.filter(b => (!filters.region || b.region === filters.region) &&
+    (!filters.category || b.category === filters.category) && (!filters.stage || b.stages.includes(filters.stage)) &&
+    (!filters.status || b.status === filters.status) && (!byId('only-stat').checked || b.employment_type === '事业编制') &&
+    (!q || [b.title,b.short_name,b.summary_note,b.region,b.status,...b.jobs.flatMap(j=>Object.values(j))].join(' ').toLowerCase().includes(q)));
+  const next = new Map();
+  for (const e of urgent) if (!next.has(e.batch_id)) next.set(e.batch_id,e.day);
+  shown.sort((a,b) => Number(inactive.has(a.status))-Number(inactive.has(b.status)) ||
+             (next.get(a.id)||'9999').localeCompare(next.get(b.id)||'9999') ||
+             (a.timeline.apply_end||'9999').localeCompare(b.timeline.apply_end||'9999') || a.id.localeCompare(b.id));
+  byId('cards').replaceChildren(...(shown.length ? shown.map(card) : [node('div','没有匹配的招聘批次','empty')]));
+  byId('result-count').textContent = `${shown.length} / ${batches.length} 个批次`;
+}
+function renderHealth() {
+  const labels = {ok:'正常',unchecked:'未巡检',empty_anomaly:'解析异常',fetch_error:'抓取失败',disabled:'停用'};
+  for (const s of data.health) {
+    const row = byId('health-body').insertRow(), name = row.insertCell();
+    const lamp = s.status === 'ok' ? 'ok' : ['fetch_error','empty_anomaly'].includes(s.status) ? 'bad' : 'unchecked';
+    name.append(node('span',undefined,'dot '+lamp),document.createTextNode(s.name));
+    for (const v of [labels[s.status]||s.status,s.last_ok,s.matched_links,s.consecutive_failures,s.error]) row.insertCell().textContent=valueOrDash(v);
+  }
+}
+chipRow('region-filters','地区',data.roles.region,'region'); chipRow('category-filters','类别',data.roles.category,'category');
+chipRow('stage-filters','学段',[...new Set(['高中','初中','小学','中小学统筹',...batches.flatMap(b=>b.stages)])],'stage');
+chipRow('status-filters','个人状态',data.roles.status,'status');
+byId('search').addEventListener('input',renderCards); byId('only-stat').addEventListener('change',renderCards);
+byId('updated').textContent = data.updated_at ? '数据更新 '+data.updated_at : 'board_data.json 尚未建档';
+byId('kpi-batches').textContent = batches.length;
+function total(key) {
+  return batches.some(b=>b.stats[key]==null) ? '待核' : batches.reduce((n,b)=>n+b.stats[key],0);
+}
+byId('kpi-eligible').append(document.createTextNode(total('eligible_codes')+' '),node('em',`岗 / ${total('eligible_headcount')} 人`));
+byId('kpi-health').append(document.createTextNode(data.health.filter(s=>s.status==='ok').length+' '),node('em','/ '+data.health.filter(s=>s.status!=='disabled').length));
+byId('health-count').textContent = data.health.length;
+renderHealth(); rollCalendar(); window.addEventListener('focus',rollCalendar); window.setInterval(rollCalendar,60000);
+</script></body></html>
