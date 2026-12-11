@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f8"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>招聘总览看板</title><style>
 :root{color-scheme:light;--ink:#192d32;--muted:#65777a;--line:#e5eceb;--green:#176d58;--teal:#278a88;--red:#c33c45;--amber:#a15d0d;--bg:#f4f6f8;--shadow:0 8px 28px #1a38300d}
@@ -109,6 +110,22 @@ td{max-width:240px;white-space:pre-wrap;overflow-wrap:anywhere}
 .dot.ok{background:#26936d}
 .dot.bad{background:#cf5358}
 .dot.unchecked{background:#d6a345}
+.toolbar-head{display:none}
+.filter-drawer{display:grid;gap:15px}
+.filter-toggle-btn{display:none;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:#f5f8f7;color:#155d4b;border-radius:10px;padding:9px 13px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap}
+.filter-toggle-btn.active{background:#e8f3f0;border-color:#9fc7bc}
+.job-cards{display:none}
+.job-card{padding:13px 14px;border-radius:13px;border:1px solid #e5eeec;background:#fafcfc;display:grid;gap:9px}
+.job-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.job-card-title{font-weight:700;font-size:15px;line-height:1.35;color:var(--ink)}
+.job-card-sub{font-size:12px;color:var(--muted)}
+.job-card-code-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;background:#eef5f3;border-radius:9px}
+.job-card-code-row .code{background:#fff;border:1px solid #c6dcd5;padding:5px 10px;font-size:13px;font-weight:700}
+.job-card-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.job-kv-box{padding:7px 9px;background:#fff;border:1px solid #edf2f1;border-radius:8px;font-size:12px}
+.job-kv-box small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.job-card-block{padding:8px 10px;background:#fff;border:1px solid #edf2f1;border-radius:8px;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.job-card-block small{display:block;color:var(--muted);font-size:11px;margin-bottom:3px;font-weight:600}
 footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:920px){.cal-panel{grid-template-columns:1fr;gap:18px}.cal-detail{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:16px;min-height:0}}
 @media(max-width:850px){.shell{width:min(calc(100% - 24px),680px);margin-top:25px}
@@ -121,11 +138,56 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
 .toolbar{padding:15px}
 .filters{gap:6px}
 }
-@media(max-width:420px){.kpi{padding:15px}
-.kpi strong{font-size:24px}
-.kpi small{font-size:12px}
-.batch{padding:17px}
-.urgent,.health{padding:16px}
+@media(max-width:640px){
+  .shell{width:calc(100% - 20px);margin:14px auto 44px}
+  .hero{gap:6px;margin-bottom:12px}
+  .hero h1{font-size:24px;margin:2px 0 4px}
+  .hero p{font-size:13px;line-height:1.45}
+  .stamp{font-size:11px}
+  .kpis{grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+  .kpi{padding:10px 6px;border-radius:12px;text-align:center}
+  .kpi small{font-size:11px;line-height:1.25}
+  .kpi strong{font-size:18px;margin-top:4px;line-height:1.2}
+  .kpi em{display:block;font-size:10px;margin-top:2px}
+  .cal-panel{padding:14px 12px;margin:12px 0;gap:14px;border-radius:14px}
+  .cal-title{font-size:15px}
+  .cal-btn{padding:4px 8px;font-size:12px}
+  .cal-legend{gap:7px;font-size:11px;margin-bottom:8px}
+  .cal-grid{gap:3px}
+  .cal-cell{min-height:38px;padding:4px 2px 3px;border-radius:8px;gap:3px}
+  .cal-num{font-size:12px}
+  .cal-detail{padding-top:12px;gap:9px}
+  .cal-detail-head h2{font-size:14px}
+  .cal-ev-item{padding:9px 10px}
+  .cal-ev-title{font-size:13px}
+  .urgent-chip{width:100%;font-size:12px;padding:8px 10px}
+  .toolbar{padding:12px;margin:14px 0;gap:10px;border-radius:14px}
+  .toolbar-head{display:flex;gap:8px;align-items:center}
+  .toolbar-head .search{min-width:0;padding:9px 11px;font-size:14px}
+  .filter-toggle-btn{display:inline-flex}
+  .filter-drawer{display:none;gap:10px;padding-top:8px;border-top:1px solid var(--line)}
+  .filter-drawer.open{display:grid}
+  .toolbar-desktop-search{display:none}
+  .filter-label{min-width:44px;font-size:12px}
+  .chip{padding:5px 10px;font-size:12px}
+  .section-heading{margin:18px 2px 10px}
+  .section-heading h2{font-size:17px}
+  .batch{padding:14px 13px;border-radius:14px}
+  .batch h3{font-size:16px;margin:6px 0}
+  .actions{order:1;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+  .actions a{display:flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:9px;background:#edf6f3;border:1px solid #cde2db;text-align:center;font-size:13px}
+  .timeline{display:grid;gap:6px;margin-top:12px}
+  .time-pill{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 10px;font-size:12px;text-align:right}
+  .time-pill b{flex-shrink:0;text-align:left}
+  .thresholds{gap:6px;margin-top:10px}
+  .threshold{padding:8px 10px}
+  .details summary{font-size:13px;line-height:1.45}
+  .table-wrap.desktop-jobs{display:none}
+  .job-cards{display:grid;gap:10px;margin-top:10px}
+  .health{padding:14px 12px;margin-top:20px;border-radius:14px}
+  .health summary{font-size:15px}
+  .health table{min-width:0;font-size:12px}
+  .health th:nth-child(3),.health td:nth-child(3),.health th:nth-child(5),.health td:nth-child(5){display:none}
 }
 
 .filter-label{color:var(--muted);font-size:13px;min-width:56px}.actions{flex-wrap:wrap}.copy-input{position:fixed;left:-100vw;top:0}#feedback:not(:empty){color:var(--green);padding:4px 0}.kpi:first-child{border-top:3px solid var(--green)}.kpi:nth-child(3) strong{color:var(--red)}#warnings .conflict{border-left:3px solid currentColor}@media(max-width:850px){.shell{width:calc(100% - 24px)}.actions{order:0}}
@@ -141,10 +203,13 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
 <div id="cal-grid" class="cal-grid"></div></div>
 <div class="cal-detail"><div class="cal-detail-head"><h2 id="cal-detail-title">近期 7 天节点与日程提示</h2><button type="button" id="cal-reset" class="cal-btn" style="display:none">返回近期</button></div><div id="cal-detail-body"></div></div>
 </section>
-<section class="card toolbar" aria-label="筛选批次"><div class="filters" id="region-filters"></div><div class="filters" id="category-filters"></div>
+<section class="card toolbar" aria-label="筛选批次">
+<div class="toolbar-head"><input class="search" id="search-mobile" type="search" placeholder="搜索单位、岗位编码、专业…" aria-label="移动端搜索"><button type="button" id="filter-toggle" class="filter-toggle-btn" aria-expanded="false">筛选</button></div>
+<div id="filter-drawer" class="filter-drawer">
+<div class="filters" id="region-filters"></div><div class="filters" id="category-filters"></div>
 <div class="filters" id="stage-filters"></div><div class="filters" id="status-filters"></div><div class="filters">
-<input class="search" id="search" type="search" placeholder="搜索单位、岗位编码、专业…" aria-label="实时搜索">
-<label class="toggle"><input id="only-stat" type="checkbox">仅看事业编</label></div></section>
+<input class="search toolbar-desktop-search" id="search" type="search" placeholder="搜索单位、岗位编码、专业…" aria-label="实时搜索">
+<label class="toggle"><input id="only-stat" type="checkbox">仅看事业编</label></div></div></section>
 <div class="section-heading"><h2>招聘批次</h2><span id="result-count"></span></div><div id="feedback" role="status"></div><section id="cards" class="cards"></section>
 <details class="card health"><summary>信源健康监控 · <span id="health-count"></span> 个信源</summary><div class="table-wrap"><table><thead><tr><th>信源</th><th>状态</th><th>最后成功</th><th>命中数</th><th>连续失败</th><th>最近错误</th></tr></thead><tbody id="health-body"></tbody></table></div></details>
 <footer>本筛选仅作硬门槛初筛，不替代官方资格审核，报名前请核对官方原公告及原版附件。</footer><noscript>请启用 JavaScript 以查看交互式招聘看板。</noscript></main>
@@ -158,6 +223,7 @@ const physicalKinds = new Set(['面试','笔试','现场资审']);
 const dayLength = 86400000;
 const shanghai = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'});
 const filters = {region:'', category:'', stage:'', status:''};
+const canHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
 let today = '', urgent = [], calYear = 2026, calMonth = 12, selectedDay = '', hoveredDay = '', showDropped = false;
 
 // 所有公告与错误文本只进入 textContent，URL 仅接受 Python 已规范化的链接。
@@ -285,8 +351,10 @@ function renderCalendar() {
         if (dots.childElementCount >= 6) break;
       }
       cell.append(dots);
-      cell.addEventListener('mouseenter', () => { hoveredDay = iso; renderDetail(); });
-      cell.addEventListener('mouseleave', () => { if (hoveredDay === iso) { hoveredDay = ''; renderDetail(); } });
+      if (canHover) {
+        cell.addEventListener('mouseenter', () => { hoveredDay = iso; renderDetail(); });
+        cell.addEventListener('mouseleave', () => { if (hoveredDay === iso) { hoveredDay = ''; renderDetail(); } });
+      }
       cell.addEventListener('click', () => {
         selectedDay = selectedDay === iso ? '' : iso;
         hoveredDay = '';
@@ -351,7 +419,8 @@ async function copyCode(button, code) {
 }
 function jobTable(jobs) {
   if (!jobs.length) return node('p', '尚无岗位明细', 'subtle');
-  const wrap = node('div', undefined, 'table-wrap'), table = node('table');
+  const frag = document.createDocumentFragment();
+  const wrap = node('div', undefined, 'table-wrap desktop-jobs'), table = node('table');
   const head = table.createTHead().insertRow(), body = table.createTBody();
   for (const label of Object.values(data.job_fields)) head.append(node('th', label));
   for (const job of jobs) {
@@ -366,7 +435,40 @@ function jobTable(jobs) {
       } else { cell.textContent = valueOrDash(job[key]); }
     }
   }
-  wrap.append(table); return wrap;
+  wrap.append(table);
+  const cards = node('div', undefined, 'job-cards');
+  for (const job of jobs) {
+    const jc = node('div', undefined, 'job-card');
+    const hd = node('div', undefined, 'job-card-head');
+    const left = node('div');
+    left.append(node('div', valueOrDash(job.title), 'job-card-title'),
+                node('div', `${valueOrDash(job.unit)} · ${valueOrDash(job.stage)} · ${valueOrDash(job.source_ref)}`, 'job-card-sub'));
+    const right = node('div', undefined, 'meta');
+    right.append(tag(job.verdict, ({'可报':'green', '待核':'amber', '排除':'red'})[job.verdict] || ''),
+                 tag(job.headcount != null ? `招 ${job.headcount} 人` : '人数待核'));
+    hd.append(left, right); jc.append(hd);
+    if (job.code) {
+      const cr = node('div', undefined, 'job-card-code-row');
+      cr.append(node('span', '岗位编码（点按复制）', 'job-card-sub'));
+      const btn = node('button', job.code, 'code'); btn.type = 'button';
+      btn.addEventListener('click', () => copyCode(btn, job.code));
+      cr.append(btn); jc.append(cr);
+    }
+    const kv = node('div', undefined, 'job-card-kv');
+    for (const [label, val] of [['学历 / 学位', `${valueOrDash(job.edu_req)} / ${valueOrDash(job.degree_req)}`],
+                                ['编制 / 经费', valueOrDash(job.funding)]]) {
+      const box = node('div', undefined, 'job-kv-box');
+      box.append(node('small', label), document.createTextNode(val)); kv.append(box);
+    }
+    jc.append(kv);
+    for (const [label, val] of [['专业要求原文', job.major_req], ['其他条件（对象/户籍/教资）', job.other_req], ['备注', job.notes]]) {
+      if (!val) continue;
+      const blk = node('div', undefined, 'job-card-block');
+      blk.append(node('small', label), document.createTextNode(val)); jc.append(blk);
+    }
+    cards.append(jc);
+  }
+  frag.append(wrap, cards); return frag;
 }
 function card(b) {
   const box = node('article', undefined, 'batch'), top = node('div', undefined, 'batch-top');
@@ -397,7 +499,13 @@ function card(b) {
   if (data.public && batches.length <= 3) { details.open = true; details.append(jobTable(b.jobs)); }
   box.append(details); return box;
 }
+function updateFilterBadge() {
+  const n = Object.values(filters).filter(Boolean).length + (byId('only-stat').checked ? 1 : 0);
+  const btn = byId('filter-toggle');
+  if (btn) btn.textContent = n ? `筛选 (${n})` : '筛选';
+}
 function renderCards() {
+  updateFilterBadge();
   const q = byId('search').value.trim().toLowerCase();
   const shown = batches.filter(b => (!filters.region || b.region === filters.region) &&
     (!filters.category || b.category === filters.category) && (!filters.stage || b.stages.includes(filters.stage)) &&
@@ -423,7 +531,15 @@ function renderHealth() {
 chipRow('region-filters','地区',data.roles.region,'region'); chipRow('category-filters','类别',data.roles.category,'category');
 chipRow('stage-filters','学段',[...new Set(['高中','初中','小学','中小学统筹',...batches.flatMap(b=>b.stages)])],'stage');
 chipRow('status-filters','个人状态',data.roles.status,'status');
-byId('search').addEventListener('input',renderCards); byId('only-stat').addEventListener('change',renderCards);
+byId('search').addEventListener('input', e => { byId('search-mobile').value = e.target.value; renderCards(); });
+byId('search-mobile').addEventListener('input', e => { byId('search').value = e.target.value; renderCards(); });
+byId('filter-toggle').addEventListener('click', () => {
+  const drawer = byId('filter-drawer'), btn = byId('filter-toggle');
+  const open = drawer.classList.toggle('open');
+  btn.classList.toggle('active', open);
+  btn.setAttribute('aria-expanded', String(open));
+});
+byId('only-stat').addEventListener('change',renderCards);
 byId('cal-prev').addEventListener('click', () => { calMonth--; if (calMonth < 1) { calMonth = 12; calYear--; } renderCalendar(); });
 byId('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 12) { calMonth = 1; calYear++; } renderCalendar(); });
 byId('cal-today').addEventListener('click', () => { [calYear, calMonth] = today.split('-').map(Number); selectedDay = ''; hoveredDay = ''; renderCalendar(); renderDetail(); });
