@@ -16,10 +16,47 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","M
 .kpi small{display:block;color:var(--muted);font-size:13px}
 .kpi strong{display:block;font-size:29px;letter-spacing:-.04em;margin-top:7px}
 .kpi em{font-size:13px;font-style:normal;color:var(--muted);font-weight:500;letter-spacing:0}
-.urgent{padding:19px 22px;margin:20px 0;background:linear-gradient(115deg,#fff7ed,#fff 75%);border-color:#f0dfc6}
-.urgent h2,.panel h2{font-size:17px;margin:0 0 12px}
-.urgent-list{display:flex;gap:9px;flex-wrap:wrap}
-.urgent-chip{padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #f2dfc6;font-size:13px}
+.cal-panel{padding:20px 22px;margin:20px 0;display:grid;grid-template-columns:390px 1fr;gap:24px;align-items:start}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.cal-title{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.cal-nav{display:flex;gap:6px}
+.cal-btn{border:1px solid var(--line);background:#fff;color:#405457;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.cal-btn:hover{background:#f2f6f5;border-color:#c6d8d3}
+.cal-legend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:12px}
+.cal-legend-item{display:inline-flex;align-items:center;gap:5px}
+.cal-legend label{margin-left:auto;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.cal-legend input{accent-color:var(--green)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-dow{text-align:center;font-size:11px;color:var(--muted);padding:4px 0 6px;font-weight:600}
+.cal-dow.wk{color:#9aa7a9}
+.cal-cell{min-height:46px;padding:5px 4px 4px;border-radius:10px;border:1px solid transparent;background:#fafcfc;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;color:var(--ink);cursor:default;transition:background .15s,border-color .15s}
+.cal-cell.is-out{background:transparent;color:#bcc6c8}
+.cal-cell.has-ev{background:#fff;border-color:#e6eeec;cursor:pointer}
+.cal-cell.has-ev:hover{background:#f1f8f6;border-color:#9fc7bc}
+.cal-cell.is-today{border-color:#278a88;box-shadow:inset 0 0 0 1px #278a8830}
+.cal-cell.is-today .cal-num{color:var(--green);font-weight:700}
+.cal-cell.is-selected{background:#e8f3f0;border-color:var(--green)}
+.cal-num{font-size:12px;line-height:1}
+.cal-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:34px}
+.ev-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.ev-dot.st-applied{background:var(--red);border:1.5px solid var(--red)}
+.ev-dot.st-pending{background:var(--green);border:1.5px solid var(--green)}
+.ev-dot.st-dropped{background:#9aa7a9;border:1.5px solid #9aa7a9}
+.ev-dot.ev-online{background:#fff !important}
+.cal-detail{border-left:1px solid var(--line);padding-left:22px;min-height:270px;display:flex;flex-direction:column;gap:12px}
+.cal-detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cal-detail-head h2{font-size:16px;margin:0}
+.cal-ev-list{display:grid;gap:9px}
+.cal-ev-item{padding:11px 13px;border-radius:11px;border:1px solid #e9f0ee;background:#fafcfc;display:grid;gap:4px}
+.cal-ev-item.clickable{cursor:pointer;transition:border-color .15s,background .15s}
+.cal-ev-item.clickable:hover{background:#f1f8f6;border-color:#a8cdc2}
+.cal-ev-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cal-ev-title{font-weight:650;font-size:14px;color:var(--ink)}
+.cal-ev-meta{font-size:12px;color:var(--muted)}
+.batch.flash{box-shadow:0 0 0 3px #176d5845,var(--shadow);border-color:var(--green)}
+.urgent-list{display:flex;gap:8px;flex-wrap:wrap}
+.urgent-chip{padding:8px 11px;border-radius:10px;background:#fffaf3;border:1px solid #f2dfc6;font-size:13px;cursor:pointer;transition:border-color .15s}
+.urgent-chip:hover{border-color:#d4a36a}
 .urgent-chip b{color:var(--red)}
 .toolbar{padding:18px 20px;margin:24px 0;display:grid;gap:15px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -73,6 +110,7 @@ td{max-width:240px;white-space:pre-wrap;overflow-wrap:anywhere}
 .dot.bad{background:#cf5358}
 .dot.unchecked{background:#d6a345}
 footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:920px){.cal-panel{grid-template-columns:1fr;gap:18px}.cal-detail{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:16px;min-height:0}}
 @media(max-width:850px){.shell{width:min(calc(100% - 24px),680px);margin-top:25px}
 .hero{align-items:start;flex-direction:column}
 .stamp{text-align:left}
@@ -97,7 +135,12 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
 <article class="card kpi"><small>可报岗位代码 / 招聘人数</small><strong id="kpi-eligible"></strong></article>
 <article class="card kpi"><small>七天内关键节点</small><strong id="kpi-urgent"></strong></article>
 <article class="card kpi"><small>健康信源 / 启用信源</small><strong id="kpi-health"></strong></article></section>
-<section class="card urgent"><h2>七天内节点与撞期提醒</h2><div id="urgent-list" class="urgent-list"></div><div id="warnings"></div></section>
+<section class="card cal-panel" aria-label="招考日程日历">
+<div class="cal-box"><div class="cal-head"><span id="cal-month-label" class="cal-title"></span><div class="cal-nav"><button type="button" id="cal-prev" class="cal-btn" aria-label="上月">‹</button><button type="button" id="cal-today" class="cal-btn">今天</button><button type="button" id="cal-next" class="cal-btn" aria-label="下月">›</button></div></div>
+<div class="cal-legend"><span class="cal-legend-item"><span class="ev-dot st-applied"></span>已报/选调</span><span class="cal-legend-item"><span class="ev-dot st-pending"></span>待定</span><span class="cal-legend-item"><span class="ev-dot st-dropped"></span>放弃</span><span class="cal-legend-item">●赴考 ○线上</span><label><input type="checkbox" id="cal-show-dropped">显示放弃</label></div>
+<div id="cal-grid" class="cal-grid"></div></div>
+<div class="cal-detail"><div class="cal-detail-head"><h2 id="cal-detail-title">近期 7 天节点与日程提示</h2><button type="button" id="cal-reset" class="cal-btn" style="display:none">返回近期</button></div><div id="cal-detail-body"></div></div>
+</section>
 <section class="card toolbar" aria-label="筛选批次"><div class="filters" id="region-filters"></div><div class="filters" id="category-filters"></div>
 <div class="filters" id="stage-filters"></div><div class="filters" id="status-filters"></div><div class="filters">
 <input class="search" id="search" type="search" placeholder="搜索单位、岗位编码、专业…" aria-label="实时搜索">
@@ -105,16 +148,17 @@ footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
 <div class="section-heading"><h2>招聘批次</h2><span id="result-count"></span></div><div id="feedback" role="status"></div><section id="cards" class="cards"></section>
 <details class="card health"><summary>信源健康监控 · <span id="health-count"></span> 个信源</summary><div class="table-wrap"><table><thead><tr><th>信源</th><th>状态</th><th>最后成功</th><th>命中数</th><th>连续失败</th><th>最近错误</th></tr></thead><tbody id="health-body"></tbody></table></div></details>
 <footer>本筛选仅作硬门槛初筛，不替代官方资格审核，报名前请核对官方原公告及原版附件。</footer><noscript>请启用 JavaScript 以查看交互式招聘看板。</noscript></main>
-<script type="application/json" id="board-data">{"batches":[{"id":"sz_ft_202612_190","title":"深圳市福田区公办学校2026年12月面向2027年应届毕业生公开招聘教师公告（一）","short_name":"深圳福田 · 2027 应届教师 190 人（一）","region":"深圳","category":"教师编","employment_type":"事业编制","stages":["中小学统筹"],"status":"重点关注","publish_date":"2026-12-09","source_url":"https://www.szftedu.cn/xxgk/tzgg/202612/t20261209_183582.html","watch_keywords":["福田","2026年12月","2027年应届","荔园外国语","FT2026016C0058"],"stats":{"total_codes":70,"total_headcount":190,"eligible_codes":1,"eligible_headcount":2,"review_codes":0},"timeline":{"apply_start":"2026-12-15 09:00","apply_end":"2026-12-21 18:00","confirm_time":"2026-12-22 09:00-18:00（确认后无故缺考入诚信档案）","written_exam":"2026-12-25（暂定，深圳）","interview_time":"2027-01-09（暂定，深圳）","apply_url":"https://bm.gd-pa.cn/dzsys/szft"},"conflict":{"level":"travel_warning","note":"2026-12-25 笔试与 2027 年度广东选调笔试（2026-12-27）相差 2 天"},"hidden_thresholds":{"teaching_cert":"可容缺先报：签《附件5》承诺 2028-08-31 前取得初中或高中数学教资","pre_signup":"纯线上报名，需上传学籍验证报告、加盖院系公章成绩单与推荐表/意见 PDF","exam_subjects":"笔试 40% + 面试 60%（1:5 进面，面试合格线 70 分，具体笔试科目见准考证）"},"summary_note":"面向 2027 届应届生；全表 11 个数学岗中 10 岗限研究生，本科仅 1 岗（荔园外国语教育集团，2 人）。","jobs":[{"verdict":"可报","source_ref":"附件1 P6 #58","code":"FT2026016C0058","title":"中小学数学（荔园外国语教育集团）","unit":"深圳市福田区教育局 · 区属学校","stage":"中小学统筹","headcount":2,"edu_req":"本科及以上","degree_req":"学士及以上","major_req":"本科：经济统计学（B020102）；数字经济（B020107）；金融数学（B020305）；精算学（B020308）；教育学（B040101）；小学教育（B040107）；数学类（B0701）；统计学类（B0711）","other_req":"【对象/户籍/师范】2027届应届生（含2年内基层项目）、市内外不限户籍、数学类不限师范；【原表条件】1、18-38周岁；2、以研究生学历报考任一学段符合即可；3、教育学/小学教育须数学方向；4、具有初中或高中数学教资（可签附件5容缺至2028-08-31前取得）","funding":"财政核拨（专业技术十二级）","notes":"通过《附件2》R340 数学与应用数学(B070101)∈数学类(B0701)精确匹配；本硕同台竞争偏高"}],"official_link":"https://www.szftedu.cn/xxgk/tzgg/202612/t20261209_183582.html","apply_link":"https://bm.gd-pa.cn/dzsys/szft","folder_link":"","report_link":""}],"fixed_schedule":[{"date":"2026-12-27","title":"2027 年度广东选调笔试","location":"广东考区","status":"已报","note":"绝对硬冲突红线；12.25–12.28 间跨城考试需评估体力与交通赶场"}],"health":[{"name":"深圳市教育局·公办学校教师招聘","status":"ok","last_ok":"2026-12-11T12:46:49+08:00","matched_links":4,"consecutive_failures":0,"error":""},{"name":"深圳市福田区教育局·通知公告","status":"ok","last_ok":"2026-12-11T12:46:51+08:00","matched_links":11,"consecutive_failures":0,"error":""},{"name":"深圳市龙岗区教育局·人事信息","status":"ok","last_ok":"2026-12-11T12:46:54+08:00","matched_links":11,"consecutive_failures":0,"error":""},{"name":"深圳市人社局·通知公告","status":"ok","last_ok":"2026-12-11T12:46:56+08:00","matched_links":0,"consecutive_failures":0,"error":""},{"name":"深圳市考试院·通知公告","status":"ok","last_ok":"2026-12-11T12:46:58+08:00","matched_links":0,"consecutive_failures":0,"error":""},{"name":"广州市人社局·事业单位招聘公告","status":"ok","last_ok":"2026-12-11T12:46:59+08:00","matched_links":12,"consecutive_failures":0,"error":""},{"name":"广州市教育局·网上公示与招聘","status":"ok","last_ok":"2026-12-11T12:47:00+08:00","matched_links":9,"consecutive_failures":0,"error":""},{"name":"广州市天河区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:02+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广州市越秀区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:03+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广州市海珠区·招聘信息","status":"ok","last_ok":"2026-12-11T12:47:05+08:00","matched_links":13,"consecutive_failures":0,"error":""},{"name":"广州市黄埔区·招聘公告","status":"ok","last_ok":"2026-12-11T12:47:08+08:00","matched_links":1,"consecutive_failures":0,"error":""},{"name":"广州市白云区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:10+08:00","matched_links":9,"consecutive_failures":0,"error":""},{"name":"广州市荔湾区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:12+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广东省人社厅·事业单位招聘公告","status":"ok","last_ok":"2026-12-11T12:47:15+08:00","matched_links":8,"consecutive_failures":0,"error":""},{"name":"中山大学就业信息网·校招宣讲","status":"ok","last_ok":"2026-12-11T12:47:17+08:00","matched_links":46,"consecutive_failures":0,"error":""},{"name":"温州市人力社保局官网","status":"ok","last_ok":"2026-12-11T12:47:19+08:00","matched_links":5,"consecutive_failures":0,"error":""},{"name":"乐清市人民政府网","status":"ok","last_ok":"2026-12-11T12:47:22+08:00","matched_links":7,"consecutive_failures":0,"error":""},{"name":"广东中公·教师招聘（广深兜底）","status":"ok","last_ok":"2026-12-11T12:47:24+08:00","matched_links":14,"consecutive_failures":0,"error":""},{"name":"广东中公·事业单位（广深/省统考兜底）","status":"ok","last_ok":"2026-12-11T12:47:26+08:00","matched_links":12,"consecutive_failures":0,"error":""},{"name":"广州华图·事业单位与教师招聘","status":"ok","last_ok":"2026-12-11T12:47:28+08:00","matched_links":157,"consecutive_failures":0,"error":""},{"name":"温州中公·温州及各县区教师招聘","status":"ok","last_ok":"2026-12-11T12:47:30+08:00","matched_links":104,"consecutive_failures":0,"error":""},{"name":"温州中公·温州及各县区事业单位招聘","status":"ok","last_ok":"2026-12-11T12:47:33+08:00","matched_links":101,"consecutive_failures":0,"error":""}],"events":[{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"报名开始","time":"2026-12-15 09:00","location":"深圳","day":"2026-12-15"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"报名截止","time":"2026-12-21 18:00","location":"深圳","day":"2026-12-21"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"笔试确认","time":"2026-12-22 09:00-18:00（确认后无故缺考入诚信档案）","location":"深圳","day":"2026-12-22"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"笔试","time":"2026-12-25（暂定，深圳）","location":"深圳","day":"2026-12-25"},{"batch_id":null,"title":"2027 年度广东选调笔试","kind":"笔试","time":"2026-12-27","location":"广东考区","day":"2026-12-27"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"面试","time":"2027-01-09（暂定，深圳）","location":"深圳","day":"2027-01-09"}],"updated_at":"2026-12-11T12:35:00+08:00","thresholds":{"teaching_cert":"教资及容缺","pre_signup":"报名与材料","exam_subjects":"考试与笔面比"},"times":{"apply_start":"报名开始","apply_end":"报名截止","confirm_time":"笔试确认","payment_confirm":"缴费确认","onsite_review":"现场资审","written_exam":"笔试","interview_time":"面试"},"job_fields":{"verdict":"判定","code":"岗位编码","title":"岗位","unit":"单位","stage":"学段","headcount":"人数","edu_req":"学历原文","degree_req":"学位原文","major_req":"专业原文","other_req":"其他条件","funding":"编制依据","source_ref":"原表位置","notes":"备注"},"roles":{"region":["深圳","广州","温州","广东全省"],"category":["教师编","事业编"],"employment_type":["事业编制","编外/非编","混合"],"status":["重点关注","待定","已报","放弃","已过期"],"verdict":["可报","待核","排除"],"level":["none","travel_warning","clash"]},"public":true}</script><script>
+<script type="application/json" id="board-data">{"batches":[{"id":"sz_ft_202612_190","title":"深圳市福田区公办学校2026年12月面向2027年应届毕业生公开招聘教师公告（一）","short_name":"深圳福田 · 2027 应届教师 190 人（一）","region":"深圳","category":"教师编","employment_type":"事业编制","stages":["中小学统筹"],"status":"待定","publish_date":"2026-12-09","source_url":"https://www.szftedu.cn/xxgk/tzgg/202612/t20261209_183582.html","watch_keywords":["福田","2026年12月","2027年应届","荔园外国语","FT2026016C0058"],"stats":{"total_codes":70,"total_headcount":190,"eligible_codes":1,"eligible_headcount":2,"review_codes":0},"timeline":{"apply_start":"2026-12-15 09:00","apply_end":"2026-12-21 18:00","confirm_time":"2026-12-22 09:00-18:00（确认后无故缺考入诚信档案）","written_exam":"2026-12-25（暂定，深圳）","interview_time":"2027-01-09（暂定，深圳）","apply_url":"https://bm.gd-pa.cn/dzsys/szft"},"conflict":{"level":"travel_warning","note":"2026-12-25 笔试与 2027 年度广东选调笔试（2026-12-27）相差 2 天"},"hidden_thresholds":{"teaching_cert":"可容缺先报：签《附件5》承诺 2028-08-31 前取得初中或高中数学教资","pre_signup":"纯线上报名，需上传学籍验证报告、加盖院系公章成绩单与推荐表/意见 PDF","exam_subjects":"笔试 40% + 面试 60%（1:5 进面，面试合格线 70 分，具体笔试科目见准考证）"},"summary_note":"面向 2027 届应届生；全表 11 个数学岗中 10 岗限研究生，本科仅 1 岗（荔园外国语教育集团，2 人）。","jobs":[{"verdict":"可报","source_ref":"附件1 P6 #58","code":"FT2026016C0058","title":"中小学数学（荔园外国语教育集团）","unit":"深圳市福田区教育局 · 区属学校","stage":"中小学统筹","headcount":2,"edu_req":"本科及以上","degree_req":"学士及以上","major_req":"本科：经济统计学（B020102）；数字经济（B020107）；金融数学（B020305）；精算学（B020308）；教育学（B040101）；小学教育（B040107）；数学类（B0701）；统计学类（B0711）","other_req":"【对象/户籍/师范】2027届应届生（含2年内基层项目）、市内外不限户籍、数学类不限师范；【原表条件】1、18-38周岁；2、以研究生学历报考任一学段符合即可；3、教育学/小学教育须数学方向；4、具有初中或高中数学教资（可签附件5容缺至2028-08-31前取得）","funding":"财政核拨（专业技术十二级）","notes":"通过《附件2》R340 数学与应用数学(B070101)∈数学类(B0701)精确匹配；本硕同台竞争偏高"}],"official_link":"https://www.szftedu.cn/xxgk/tzgg/202612/t20261209_183582.html","apply_link":"https://bm.gd-pa.cn/dzsys/szft","folder_link":"","report_link":""}],"fixed_schedule":[{"date":"2026-12-27","title":"2027 年度广东选调笔试","location":"广东考区","status":"已报","note":"绝对硬冲突红线；12.25–12.28 间跨城考试需评估体力与交通赶场"}],"health":[{"name":"深圳市教育局·公办学校教师招聘","status":"ok","last_ok":"2026-12-11T12:46:49+08:00","matched_links":4,"consecutive_failures":0,"error":""},{"name":"深圳市福田区教育局·通知公告","status":"ok","last_ok":"2026-12-11T12:46:51+08:00","matched_links":11,"consecutive_failures":0,"error":""},{"name":"深圳市龙岗区教育局·人事信息","status":"ok","last_ok":"2026-12-11T12:46:54+08:00","matched_links":11,"consecutive_failures":0,"error":""},{"name":"深圳市人社局·通知公告","status":"ok","last_ok":"2026-12-11T12:46:56+08:00","matched_links":0,"consecutive_failures":0,"error":""},{"name":"深圳市考试院·通知公告","status":"ok","last_ok":"2026-12-11T12:46:58+08:00","matched_links":0,"consecutive_failures":0,"error":""},{"name":"广州市人社局·事业单位招聘公告","status":"ok","last_ok":"2026-12-11T12:46:59+08:00","matched_links":12,"consecutive_failures":0,"error":""},{"name":"广州市教育局·网上公示与招聘","status":"ok","last_ok":"2026-12-11T12:47:00+08:00","matched_links":9,"consecutive_failures":0,"error":""},{"name":"广州市天河区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:02+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广州市越秀区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:03+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广州市海珠区·招聘信息","status":"ok","last_ok":"2026-12-11T12:47:05+08:00","matched_links":13,"consecutive_failures":0,"error":""},{"name":"广州市黄埔区·招聘公告","status":"ok","last_ok":"2026-12-11T12:47:08+08:00","matched_links":1,"consecutive_failures":0,"error":""},{"name":"广州市白云区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:10+08:00","matched_links":9,"consecutive_failures":0,"error":""},{"name":"广州市荔湾区·通知公告","status":"ok","last_ok":"2026-12-11T12:47:12+08:00","matched_links":2,"consecutive_failures":0,"error":""},{"name":"广东省人社厅·事业单位招聘公告","status":"ok","last_ok":"2026-12-11T12:47:15+08:00","matched_links":8,"consecutive_failures":0,"error":""},{"name":"中山大学就业信息网·校招宣讲","status":"ok","last_ok":"2026-12-11T12:47:17+08:00","matched_links":46,"consecutive_failures":0,"error":""},{"name":"温州市人力社保局官网","status":"ok","last_ok":"2026-12-11T12:47:19+08:00","matched_links":5,"consecutive_failures":0,"error":""},{"name":"乐清市人民政府网","status":"ok","last_ok":"2026-12-11T12:47:22+08:00","matched_links":7,"consecutive_failures":0,"error":""},{"name":"广东中公·教师招聘（广深兜底）","status":"ok","last_ok":"2026-12-11T12:47:24+08:00","matched_links":14,"consecutive_failures":0,"error":""},{"name":"广东中公·事业单位（广深/省统考兜底）","status":"ok","last_ok":"2026-12-11T12:47:26+08:00","matched_links":12,"consecutive_failures":0,"error":""},{"name":"广州华图·事业单位与教师招聘","status":"ok","last_ok":"2026-12-11T12:47:28+08:00","matched_links":157,"consecutive_failures":0,"error":""},{"name":"温州中公·温州及各县区教师招聘","status":"ok","last_ok":"2026-12-11T12:47:30+08:00","matched_links":104,"consecutive_failures":0,"error":""},{"name":"温州中公·温州及各县区事业单位招聘","status":"ok","last_ok":"2026-12-11T12:47:33+08:00","matched_links":101,"consecutive_failures":0,"error":""}],"events":[{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"报名开始","time":"2026-12-15 09:00","location":"深圳","status":"待定","fixed":false,"day":"2026-12-15"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"报名截止","time":"2026-12-21 18:00","location":"深圳","status":"待定","fixed":false,"day":"2026-12-21"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"笔试确认","time":"2026-12-22 09:00-18:00（确认后无故缺考入诚信档案）","location":"深圳","status":"待定","fixed":false,"day":"2026-12-22"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"笔试","time":"2026-12-25（暂定，深圳）","location":"深圳","status":"待定","fixed":false,"day":"2026-12-25"},{"batch_id":null,"title":"2027 年度广东选调笔试","kind":"笔试","time":"2026-12-27","location":"广东考区","status":"已报","fixed":true,"day":"2026-12-27"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"面试","time":"2027-01-09（暂定，深圳）","location":"深圳","status":"待定","fixed":false,"day":"2027-01-09"}],"cal_events":[{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"报名开始","time":"2026-12-15 09:00","location":"深圳","status":"待定","fixed":false,"day":"2026-12-15"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"报名截止","time":"2026-12-21 18:00","location":"深圳","status":"待定","fixed":false,"day":"2026-12-21"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"笔试确认","time":"2026-12-22 09:00-18:00（确认后无故缺考入诚信档案）","location":"深圳","status":"待定","fixed":false,"day":"2026-12-22"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"笔试","time":"2026-12-25（暂定，深圳）","location":"深圳","status":"待定","fixed":false,"day":"2026-12-25"},{"batch_id":null,"title":"2027 年度广东选调笔试","kind":"笔试","time":"2026-12-27","location":"广东考区","status":"已报","fixed":true,"day":"2026-12-27"},{"batch_id":"sz_ft_202612_190","title":"深圳福田 · 2027 应届教师 190 人（一）","kind":"面试","time":"2027-01-09（暂定，深圳）","location":"深圳","status":"待定","fixed":false,"day":"2027-01-09"}],"updated_at":"2026-12-11T12:35:00+08:00","thresholds":{"teaching_cert":"教资及容缺","pre_signup":"报名与材料","exam_subjects":"考试与笔面比"},"times":{"apply_start":"报名开始","apply_end":"报名截止","confirm_time":"笔试确认","payment_confirm":"缴费确认","onsite_review":"现场资审","written_exam":"笔试","interview_time":"面试"},"job_fields":{"verdict":"判定","code":"岗位编码","title":"岗位","unit":"单位","stage":"学段","headcount":"人数","edu_req":"学历原文","degree_req":"学位原文","major_req":"专业原文","other_req":"其他条件","funding":"编制依据","source_ref":"原表位置","notes":"备注"},"roles":{"region":["深圳","广州","温州","广东全省"],"category":["教师编","事业编"],"employment_type":["事业编制","编外/非编","混合"],"status":["待定","已报","放弃"],"verdict":["可报","待核","排除"],"level":["none","travel_warning","clash"]},"public":true}</script><script>
 'use strict';
 const data = JSON.parse(document.getElementById('board-data').textContent);
 const byId = id => document.getElementById(id);
 const batches = data.batches;
-const inactive = new Set(['放弃', '已过期']);
+const inactive = new Set(['放弃']);
+const physicalKinds = new Set(['面试','笔试','现场资审']);
 const dayLength = 86400000;
 const shanghai = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'});
 const filters = {region:'', category:'', stage:'', status:''};
-let today = '', urgent = [];
+let today = '', urgent = [], calYear = 2026, calMonth = 12, selectedDay = '', hoveredDay = '', showDropped = false;
 
 // 所有公告与错误文本只进入 textContent，URL 仅接受 Python 已规范化的链接。
 function node(tag, text, cls) {
@@ -134,28 +178,133 @@ function link(label, value, local=false) {
 function tag(text, color='') { return node('span', text, 'tag ' + color); }
 function valueOrDash(value) { return value === null || value === undefined || value === '' ? '—' : value; }
 function daysLeft(day) { return (Date.parse(day+'T00:00:00Z') - Date.parse(today+'T00:00:00Z')) / dayLength; }
+function statusCls(status) {
+  return status === '已报' ? 'st-applied' : status === '放弃' ? 'st-dropped' : 'st-pending';
+}
+function statusTagColor(status) {
+  return status === '已报' ? 'red' : status === '待定' ? 'green' : '';
+}
+function jumpToBatch(batchId) {
+  if (!batchId) return;
+  const el = byId('batch-' + batchId);
+  if (!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  el.classList.add('flash');
+  window.setTimeout(() => el.classList.remove('flash'), 1400);
+}
+function visibleCalEvents() {
+  const src = data.cal_events || data.events;
+  return src.filter(e => showDropped || e.status !== '放弃');
+}
+function renderDetail() {
+  const activeDay = hoveredDay || selectedDay;
+  const titleEl = byId('cal-detail-title'), backBtn = byId('cal-reset'), body = byId('cal-detail-body');
+  body.replaceChildren();
+  backBtn.style.display = selectedDay ? 'inline-block' : 'none';
+  if (activeDay) {
+    const dt = new Date(activeDay + 'T00:00:00Z');
+    const wk = ['周日','周一','周二','周三','周四','周五','周六'][dt.getUTCDay()];
+    const list = visibleCalEvents().filter(e => e.day === activeDay);
+    titleEl.textContent = `${activeDay}（${wk}）· ${list.length} 项日程`;
+    const box = node('div', undefined, 'cal-ev-list');
+    for (const e of list) {
+      const item = node('div', undefined, 'cal-ev-item' + (e.batch_id ? ' clickable' : ''));
+      const top = node('div', undefined, 'cal-ev-top');
+      top.append(tag(e.status || '待定', statusTagColor(e.status)),
+                 tag(e.kind, physicalKinds.has(e.kind) ? 'amber' : 'blue'));
+      if (e.fixed) top.append(tag('固定日程'));
+      item.append(top, node('div', e.title, 'cal-ev-title'),
+                  node('div', `时间：${e.time}${e.location ? ' · 地点：' + e.location : ''}`, 'cal-ev-meta'));
+      if (e.batch_id) item.addEventListener('click', () => jumpToBatch(e.batch_id));
+      box.append(item);
+    }
+    if (!list.length) box.append(node('p', '当天暂无安排', 'subtle'));
+    body.append(box);
+    return;
+  }
+  titleEl.textContent = '近期 7 天节点与日程提示';
+  const list = node('div', undefined, 'urgent-list');
+  for (const e of urgent) {
+    const chip = node('div', undefined, 'urgent-chip');
+    chip.append(node('b', e.left === 0 ? '今天' : `${e.left} 天后`),
+                node('span', ` · ${e.title} · ${e.kind}（${e.time}）`));
+    chip.addEventListener('click', () => {
+      const [y, m] = e.day.split('-').map(Number);
+      calYear = y; calMonth = m; selectedDay = e.day; hoveredDay = '';
+      renderCalendar(); renderDetail();
+    });
+    list.append(chip);
+  }
+  if (!urgent.length) list.append(node('span', '未来七天暂无已知节点，移到日历色点上可查看其他月份安排', 'subtle'));
+  body.append(list);
+  const warnings = node('div');
+  warnings.id = 'warnings';
+  for (const b of batches.filter(b => !inactive.has(b.status) && b.conflict.level !== 'none')) {
+    const physical = data.events.filter(e => e.batch_id === b.id && physicalKinds.has(e.kind));
+    if (physical.length && !physical.some(e => e.day >= today)) continue;
+    const hard = b.conflict.level === 'clash';
+    warnings.append(node('div', `${hard?'撞期':'日程邻近'} · ${b.short_name} · ${b.conflict.note}`, 'conflict' + (hard?' clash':'')));
+  }
+  if (warnings.childElementCount) body.append(warnings);
+}
+function renderCalendar() {
+  byId('cal-month-label').textContent = `${calYear} 年 ${String(calMonth).padStart(2,'0')} 月`;
+  const grid = byId('cal-grid');
+  grid.replaceChildren();
+  const dows = ['一','二','三','四','五','六','日'];
+  dows.forEach((d, idx) => grid.append(node('div', d, 'cal-dow' + (idx >= 5 ? ' wk' : ''))));
+  const evByDay = new Map();
+  for (const e of visibleCalEvents()) {
+    if (!evByDay.has(e.day)) evByDay.set(e.day, []);
+    evByDay.get(e.day).push(e);
+  }
+  const first = new Date(Date.UTC(calYear, calMonth - 1, 1));
+  const startOffset = (first.getUTCDay() + 6) % 7;
+  const startDate = new Date(Date.UTC(calYear, calMonth - 1, 1 - startOffset));
+  for (let i = 0; i < 42; i++) {
+    const cur = new Date(startDate.getTime() + i * dayLength);
+    const y = cur.getUTCFullYear(), m = cur.getUTCMonth() + 1, d = cur.getUTCDate();
+    const iso = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evs = evByDay.get(iso) || [];
+    const cls = ['cal-cell'];
+    if (m !== calMonth) cls.push('is-out');
+    if (iso === today) cls.push('is-today');
+    if (evs.length) cls.push('has-ev');
+    if (iso === selectedDay) cls.push('is-selected');
+    const cell = node('button', undefined, cls.join(' '));
+    cell.type = 'button';
+    cell.append(node('span', d, 'cal-num'));
+    if (evs.length) {
+      const dots = node('span', undefined, 'cal-dots');
+      const seen = new Set();
+      for (const e of evs) {
+        const key = `${e.status}|${physicalKinds.has(e.kind)}|${e.batch_id||e.title}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        dots.append(node('span', undefined, `ev-dot ${statusCls(e.status)} ${physicalKinds.has(e.kind)?'ev-physical':'ev-online'}`));
+        if (dots.childElementCount >= 6) break;
+      }
+      cell.append(dots);
+      cell.addEventListener('mouseenter', () => { hoveredDay = iso; renderDetail(); });
+      cell.addEventListener('mouseleave', () => { if (hoveredDay === iso) { hoveredDay = ''; renderDetail(); } });
+      cell.addEventListener('click', () => {
+        selectedDay = selectedDay === iso ? '' : iso;
+        hoveredDay = '';
+        renderCalendar(); renderDetail();
+      });
+    }
+    grid.append(cell);
+  }
+}
 function rollCalendar() {
   const day = shanghai.format(new Date());
   if (today === day) return;
+  const firstRun = !today;
   today = day;
+  if (firstRun) { [calYear, calMonth] = today.split('-').map(Number); }
   urgent = data.events.map(e => ({...e, left:daysLeft(e.day)})).filter(e => e.left >= 0 && e.left <= 7);
   byId('kpi-urgent').textContent = urgent.length;
-  const list = byId('urgent-list'); list.replaceChildren();
-  for (const e of urgent) {
-    const item = node('div', undefined, 'urgent-chip');
-    item.append(node('b', e.left === 0 ? '今天' : `距今天还剩 ${e.left} 天`),
-                node('span', ` · ${e.title} · ${e.kind} · ${e.time}`));
-    list.append(item);
-  }
-  if (!urgent.length) list.append(node('span', '未来七天暂无已知节点', 'subtle'));
-  const warnings = byId('warnings'); warnings.replaceChildren();
-  for (const b of batches.filter(b => !inactive.has(b.status) && b.conflict.level !== 'none')) {
-    const physical = data.events.filter(e => e.batch_id === b.id && ['面试','笔试','现场资审'].includes(e.kind));
-    if (physical.length && !physical.some(e => e.day >= today)) continue;
-    const hard = b.conflict.level === 'clash';
-    warnings.append(node('div', `${hard?'撞期':'赶场预警'} · ${b.short_name} · ${b.conflict.note}`, 'conflict' + (hard?' clash':'')));
-  }
-  renderCards();
+  renderCalendar(); renderDetail(); renderCards();
 }
 function chipRow(id, label, values, key) {
   const host = byId(id);
@@ -221,12 +370,13 @@ function jobTable(jobs) {
 }
 function card(b) {
   const box = node('article', undefined, 'batch'), top = node('div', undefined, 'batch-top');
+  box.id = 'batch-' + b.id;
   const identity = node('div'), meta = node('div', undefined, 'meta');
   meta.append(node('span', b.region + ' / ' + b.category), ...b.stages.map(x => tag(x)));
   identity.append(meta, node('h3', b.title));
   const badges = node('div', undefined, 'meta');
   badges.append(tag(b.employment_type, ({'事业编制':'green','编外/非编':'red','混合':'amber'})[b.employment_type]),
-                tag(b.status, b.status === '已报' ? 'blue' : ''), node('span', '发布 '+valueOrDash(b.publish_date)));
+                tag(b.status, statusTagColor(b.status)), node('span', '发布 '+valueOrDash(b.publish_date)));
   identity.append(badges);
   const actions = node('div', undefined, 'actions');
   for (const a of [link('官方公告',b.official_link), link('报名入口',b.apply_link),
@@ -274,6 +424,11 @@ chipRow('region-filters','地区',data.roles.region,'region'); chipRow('category
 chipRow('stage-filters','学段',[...new Set(['高中','初中','小学','中小学统筹',...batches.flatMap(b=>b.stages)])],'stage');
 chipRow('status-filters','个人状态',data.roles.status,'status');
 byId('search').addEventListener('input',renderCards); byId('only-stat').addEventListener('change',renderCards);
+byId('cal-prev').addEventListener('click', () => { calMonth--; if (calMonth < 1) { calMonth = 12; calYear--; } renderCalendar(); });
+byId('cal-next').addEventListener('click', () => { calMonth++; if (calMonth > 12) { calMonth = 1; calYear++; } renderCalendar(); });
+byId('cal-today').addEventListener('click', () => { [calYear, calMonth] = today.split('-').map(Number); selectedDay = ''; hoveredDay = ''; renderCalendar(); renderDetail(); });
+byId('cal-reset').addEventListener('click', () => { selectedDay = ''; hoveredDay = ''; renderCalendar(); renderDetail(); });
+byId('cal-show-dropped').addEventListener('change', e => { showDropped = e.target.checked; renderCalendar(); renderDetail(); });
 byId('updated').textContent = data.updated_at ? '数据更新 '+data.updated_at : 'board_data.json 尚未建档';
 byId('kpi-batches').textContent = batches.length;
 function total(key) {
